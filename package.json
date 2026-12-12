@@ -1,0 +1,38 @@
+{
+	"name": "suar-web",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+	},
+	"devDependencies": {
+		"@fontsource-variable/bricolage-grotesque": "^5.3.2",
+		"@fontsource/ibm-plex-mono": "^5.3.2",
+		"@fontsource/ibm-plex-sans": "^5.3.1",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"@threlte/core": "^8.7.0",
+		"@threlte/extras": "^9.23.2",
+		"@types/three": "^0.187.0",
+		"@xyflow/svelte": "^2.1.0",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwindcss": "^4.3.5",
+		"three": "^0.187.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8"
+	},
+	"packageManager": "pnpm@10.27.0"
+}
