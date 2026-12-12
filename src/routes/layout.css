@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-night: #16113a;
+	--color-night-2: #221b55;
+	--color-beacon: #5637c9;
+	--color-haze: #b9aef5;
+	--color-paper: #f2f1f8;
+	--color-ink: #1c1836;
+	--color-flare: #ffb454;
+	--color-good: #4fd39a;
+	--color-bad: #ff6b7a;
+	--font-display: 'Bricolage Grotesque Variable', sans-serif;
+	--font-sans: 'IBM Plex Sans', sans-serif;
+	--font-mono: 'IBM Plex Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-paper font-sans text-ink antialiased; }
+h1, h2 { @apply font-display font-bold tracking-tight; }
+:focus-visible { outline: 3px solid var(--color-flare); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	.svelte-flow__edge.animated path { animation: none; }
+}

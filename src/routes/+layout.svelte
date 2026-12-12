@@ -1,0 +1,12 @@
+<script lang="ts">
+	import '@fontsource-variable/bricolage-grotesque';
+	import '@fontsource/ibm-plex-sans/400.css';
+	import '@fontsource/ibm-plex-sans/600.css';
+	import '@fontsource/ibm-plex-mono/400.css';
+	import './layout.css';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
+</script>
+
+{@render children()}
