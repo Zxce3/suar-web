@@ -24,3 +24,6 @@ h1, h2 { @apply font-display font-bold tracking-tight; }
 	html { scroll-behavior: auto; }
 	.svelte-flow__edge.animated path { animation: none; }
 }
+
+/* The dots would cover the arrowheads; nobody connects boxes here. */
+.svelte-flow__handle { opacity: 0; }
