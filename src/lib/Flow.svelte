@@ -43,8 +43,8 @@
 
 	const link = (source: string, target: string, flowing: boolean, label?: string): Edge => ({
 		id: `${source}-${target}`, source, target, label, animated: flowing,
-		style: flowing ? 'stroke: #5637c9; stroke-width: 2' : 'stroke: #ff5f73; stroke-width: 2; stroke-dasharray: 3 6',
-		markerEnd: { type: MarkerType.ArrowClosed, color: flowing ? '#5637c9' : '#ff5f73' }
+		style: flowing ? 'stroke: var(--accent); stroke-width: 2' : 'stroke: var(--bad); stroke-width: 2; stroke-dasharray: 3 6',
+		markerEnd: { type: MarkerType.ArrowClosed, color: flowing ? '#8b72f0' : '#ff6b7a' }
 	});
 
 	let nodes = $state.raw<Node[]>(build());
@@ -60,9 +60,10 @@
 	});
 </script>
 
-<div class="h-[34rem] overflow-hidden rounded-2xl border border-haze bg-white/60">
+<div class="h-[34rem] overflow-hidden rounded-2xl border border-line bg-surface/40">
 	{#key narrow}
 	<SvelteFlow
+		style="--xy-background-color: transparent; --xy-edge-label-background-color: var(--surface); --xy-edge-label-color: var(--text)"
 		bind:nodes
 		bind:edges
 		{nodeTypes}
@@ -81,6 +82,6 @@
 	</SvelteFlow>
 	{/key}
 </div>
-<p class="mt-3 text-sm text-ink/70">
+<p class="mt-3 text-sm text-muted">
 	Sped up: a server alerts after {OFFLINE_AFTER} seconds of silence, a monitor after {MONITOR_FAILS} failed checks.
 </p>

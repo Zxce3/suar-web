@@ -1,32 +1,52 @@
 @import 'tailwindcss';
 
 @theme {
-	--color-night: #16113a;
-	--color-night-2: #221b55;
-	--color-beacon: #5637c9;
-	--color-haze: #b9aef5;
-	--color-paper: #f2f1f8;
-	--color-ink: #1c1836;
-	--color-flare: #ffb454;
-	--color-good: #4fd39a;
-	--color-bad: #ff6b7a;
 	--font-display: 'Bricolage Grotesque Variable', sans-serif;
 	--font-sans: 'IBM Plex Sans', sans-serif;
 	--font-mono: 'IBM Plex Mono', monospace;
 }
 
-html { scroll-behavior: smooth; }
-body { @apply bg-paper font-sans text-ink antialiased; }
-h1, h2 { @apply font-display font-bold tracking-tight; }
-:focus-visible { outline: 3px solid var(--color-flare); outline-offset: 2px; }
+/* Dark first; the toggle in the bar switches to light. */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-surface: var(--surface);
+	--color-line: var(--line);
+	--color-text: var(--text);
+	--color-muted: var(--muted);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+	--color-good: var(--good);
+	--color-bad: var(--bad);
+}
+:root {
+	color-scheme: dark;
+	--bg: #141419; --surface: #1c1c23; --line: #2e2e39; --text: #eceef5; --muted: #a4a7b8;
+	--accent: #a996ff; --on-accent: #14102b; --good: #4fd39a; --bad: #ff6b7a;
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg: #f7f7fa; --surface: #ffffff; --line: #e0e0ea; --text: #1a1a24; --muted: #5d6072;
+	--accent: #5637c9; --on-accent: #ffffff; --good: #0d7a4c; --bad: #c2263f;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+body { @apply bg-bg font-sans text-text antialiased; }
+h1, h2, h3 { @apply font-display font-bold tracking-tight; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold; }
+@utility btn-main { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent; }
+@utility label-dot { @apply flex items-center gap-2 font-mono text-xs text-muted before:size-1.5 before:rounded-full before:bg-accent; }
+
+/* The night scene stays dark in both themes. */
+.sky { background: radial-gradient(ellipse 80% 45% at 50% 70%, #3b2d8f 0%, transparent 70%), linear-gradient(#0d0a27, #1d1650); color: #fff; }
+
+/* The dots would cover the arrowheads; nobody connects boxes here. */
+.svelte-flow__handle { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
 	.svelte-flow__edge.animated path { animation: none; }
 }
 
-/* Night sky behind the beacon. */
-.sky { background: radial-gradient(ellipse 80% 45% at 50% 72%, #3b2d8f 0%, transparent 70%), linear-gradient(#0d0a27, #1d1650); }
-
-/* The dots would cover the arrowheads; nobody connects boxes here. */
-.svelte-flow__handle { opacity: 0; }
+.svelte-flow__attribution { background: transparent; }
