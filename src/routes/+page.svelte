@@ -1,37 +1,36 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Demo from '#lib/Demo.svelte';
 	import Flow from '#lib/Flow.svelte';
 	import Install from '#lib/Install.svelte';
-	import { startFleet } from '#lib/fleet.ts';
+	import Toast from '#lib/Toast.svelte';
+	import { world, run, toggle, toggleSite } from '#lib/world.svelte.ts';
 
 	const repo = 'https://github.com/Zxce3/suar';
 	const title = 'Suar: one binary, every server in sight';
 	const description =
 		'Self-hosted server monitoring in a single static Rust binary: dashboard, agent, uptime checks, alerts and a status page.';
 
-	let servers = $state(startFleet());
-	const down = $derived(servers.filter((s) => !s.up));
-	const toggle = (i: number) => (servers[i].up = !servers[i].up);
-
 	// three.js is large and needs a browser, so it loads after the page.
 	let Beacon = $state<typeof import('#lib/Beacon.svelte').default>();
 	let failed = $state(false);
-	onMount(async () => {
-		if (!document.createElement('canvas').getContext('webgl2')) return void (failed = true);
-		try {
-			Beacon = (await import('#lib/Beacon.svelte')).default;
-		} catch {
-			failed = true;
-		}
+	onMount(() => {
+		const stop = run();
+		if (!document.createElement('canvas').getContext('webgl2')) failed = true;
+		else
+			import('#lib/Beacon.svelte').then(
+				(m) => (Beacon = m.default),
+				() => (failed = true)
+			);
+		return stop;
 	});
 
 	const shots = [
-		['dashboard', 'Dashboard', 'Problems are named and listed first.'],
-		['server', 'One server', 'Live values and history over 1h, 6h, 24h and 7d.'],
-		['monitors', 'Monitors', 'HTTP, TCP and ping checks with response times.'],
-		['status', 'Status page', 'Public only if you say so, and only what you mark.']
+		['dashboard', 'Dashboard'],
+		['server', 'One server'],
+		['monitors', 'Monitors'],
+		['status', 'Status page']
 	];
-	let shot = $state(0);
 </script>
 
 <svelte:head>
@@ -43,8 +42,8 @@
 	<meta property="og:image" content="https://suar.zxce3.net/shots/dashboard.jpg" />
 </svelte:head>
 
-<header class="bg-night text-white">
-	<nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-5">
+<header class="sky relative overflow-hidden text-white">
+	<nav class="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-5">
 		<a href="/" class="mr-auto flex items-center gap-2 font-display text-2xl font-bold">
 			<img src="/logo.svg" alt="" width="32" height="32" /> suar
 		</a>
@@ -53,79 +52,78 @@
 		<a class="hover:underline" href={repo}>GitHub</a>
 	</nav>
 
-	<div class="mx-auto grid max-w-6xl items-center gap-6 px-5 pt-6 pb-16 lg:grid-cols-[2fr_3fr]">
-		<div>
-			<h1 class="text-5xl leading-[1.02] sm:text-6xl">One binary, every server in sight.</h1>
-			<p class="mt-5 max-w-md text-lg text-haze">
-				Self-hosted monitoring for your Linux servers. Dashboard, agent, uptime checks, alerts and a
-				status page in one file of about 6 MB.
-			</p>
-			<div class="mt-7 flex flex-wrap gap-3">
-				<a class="rounded-full bg-flare px-6 py-3 font-semibold text-night" href="#install">Install Suar</a>
-				<a class="rounded-full border border-haze/50 px-6 py-3" href="#how">See how it works</a>
-			</div>
+	<div class="relative z-10 mx-auto max-w-3xl px-5 pt-2 text-center sm:pt-6">
+		<h1 class="text-4xl leading-[1.04] sm:text-6xl">It is 3 a.m.<br />Which server went quiet?</h1>
+		<p class="mx-auto mt-4 max-w-xl text-haze sm:text-lg">
+			Suar is self-hosted monitoring in one file of about 6 MB. It watches your Linux servers and websites and tells you when something stops.
+		</p>
+		<div class="mt-5 flex justify-center gap-3">
+			<a class="rounded-full bg-flare px-6 py-3 font-semibold text-night" href="#install">Install Suar</a>
+			<a class="rounded-full border border-haze/50 px-6 py-3" href="#how">How it works</a>
 		</div>
+	</div>
 
-		<div>
-			<div class="h-80 sm:h-[26rem]">
-				{#if Beacon}
-					<Beacon {servers} {toggle} />
-				{:else if failed}
-					<img class="mx-auto h-full object-contain p-16" src="/logo.svg" alt="Suar beacon" />
-				{/if}
-			</div>
-			<div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Demo servers">
-				{#each servers as server, i (server.name)}
-					<button
-						class="flex items-center gap-2 rounded-full border border-haze/30 px-3 py-1 text-sm"
-						aria-pressed={!server.up}
-						onclick={() => toggle(i)}
-					>
-						<span class="size-2 rounded-full {server.up ? 'bg-good' : 'bg-bad'}"></span>
-						{server.name}
-						<span class="sr-only">{server.up ? 'online' : 'offline'}</span>
-					</button>
-				{/each}
-			</div>
-			<p class="mt-3 min-h-12 text-center text-sm" aria-live="polite">
-				{#if down.length}
-					<span class="text-bad">[ALERT] {down.map((s) => s.name).join(', ')} stopped reporting.</span>
-					Switch it back on for the recovery message.
-				{:else}
-					<span class="text-haze">A demo: pick a server to take it offline.</span>
-				{/if}
-			</p>
+	<div class="relative mx-auto max-w-6xl">
+		<div class="h-72 sm:h-[28rem]">
+			{#if Beacon}
+				<Beacon />
+			{:else if failed}
+				<img class="mx-auto h-full object-contain p-16" src="/logo.svg" alt="Suar beacon" />
+			{/if}
+		</div>
+		<div class="pointer-events-none absolute inset-x-4 bottom-0 z-10 sm:top-2 sm:bottom-auto sm:left-auto sm:w-96">
+			<Toast />
+		</div>
+	</div>
+
+	<div class="relative z-10 mx-auto max-w-3xl px-5 pb-8 text-center">
+		<p class="mb-3 text-sm text-haze">Try it. Switch something off and wait for the message.</p>
+		<div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Demo servers">
+			{#each world.servers as server, i (server.name)}
+				<button
+					class="flex items-center gap-2 rounded-full border border-haze/30 px-3 py-1.5 text-sm aria-pressed:border-bad"
+					aria-pressed={!server.up}
+					onclick={() => toggle(i)}
+				>
+					<span class="size-2 rounded-full {server.up ? 'bg-good' : 'bg-bad'}"></span>
+					{server.name}
+					<span class="sr-only">{server.up ? 'online' : 'offline'}</span>
+				</button>
+			{/each}
+			<button class="flex items-center gap-2 rounded-full border border-haze/30 px-3 py-1.5 text-sm aria-pressed:border-bad" aria-pressed={!world.site.up} onclick={toggleSite}>
+				<span class="size-2 rounded-full {world.site.up ? 'bg-good' : 'bg-bad'}"></span>
+				website
+				<span class="sr-only">{world.site.up ? 'up' : 'down'}</span>
+			</button>
 		</div>
 	</div>
 </header>
 
 <main>
 	<section id="how" class="mx-auto max-w-6xl px-5 py-20">
-		<h2 class="text-4xl">How it works</h2>
+		<h2 class="text-4xl">Follow one report</h2>
 		<p class="mt-3 mb-8 max-w-xl">
-			Agents push, one process does the rest. Pick a box to read about it, or drag it around.
+			Each server pushes its numbers. One process stores them, checks the rules and speaks up. Cut a line and see.
 		</p>
 		<Flow />
 	</section>
 
-	<section class="mx-auto max-w-6xl px-5 pb-20" aria-labelledby="see">
-		<h2 id="see" class="text-4xl">What you get</h2>
-		<div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Screenshot">
-			{#each shots as [, name], i (name)}
-				<button
-					class="rounded-full border border-beacon/30 px-4 py-1.5 aria-pressed:bg-beacon aria-pressed:text-white"
-					aria-pressed={shot === i}
-					onclick={() => (shot = i)}>{name}</button
-				>
+	<section class="mx-auto max-w-6xl px-5 pb-20" aria-labelledby="try">
+		<h2 id="try" class="text-4xl">Problems come first</h2>
+		<p class="mt-3 mb-8 max-w-xl">A small replica of the dashboard with made-up data. Break a server and it moves to the top.</p>
+		<Demo />
+
+		<h3 class="mt-12 font-display text-2xl font-bold">The real screens</h3>
+		<ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			{#each shots as [file, name] (file)}
+				<li>
+					<a href="/shots/{file}.jpg" class="block">
+						<img class="h-40 w-full rounded-xl border border-haze object-cover object-top" src="/shots/{file}.jpg" alt="{name} screen with demo data" loading="lazy" />
+						<span class="mt-2 block text-sm underline">{name}</span>
+					</a>
+				</li>
 			{/each}
-		</div>
-		<p class="mt-4">{shots[shot][2]}</p>
-		<img
-			class="mt-4 w-full rounded-2xl border border-haze shadow-xl shadow-beacon/10"
-			src="/shots/{shots[shot][0]}.jpg"
-			alt="{shots[shot][1]} screen with demo data"
-			loading="lazy"
-		/>
+		</ul>
 	</section>
 
 	<section id="install" class="bg-night py-20 text-white">

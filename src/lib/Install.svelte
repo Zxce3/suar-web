@@ -28,7 +28,7 @@ suar install && suar serve`);
 		{copied ? 'Copied' : 'Copy commands'}
 	</button>
 </div>
-<pre class="mt-3 overflow-x-auto rounded-xl bg-black/40 p-5 font-mono text-sm leading-7"><code>{command}</code></pre>
+<pre class="mt-3 rounded-xl break-all whitespace-pre-wrap bg-black/40 p-5 font-mono text-sm leading-7"><code>{command}</code></pre>
 <p class="mt-3 text-sm text-haze">
 	Then open http://127.0.0.1:8000. There is no web installer, so nobody can claim a fresh instance
 	from a browser.

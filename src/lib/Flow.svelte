@@ -3,61 +3,84 @@
 	import { SvelteFlow, Background, MarkerType, type Node, type Edge } from '@xyflow/svelte';
 	import '@xyflow/svelte/style.css';
 	import FlowNode from './FlowNode.svelte';
-
-	const parts = [
-		{ id: 'agent', title: 'suar agent', sub: 'on each server', wide: [0, 90], tall: [95, 0],
-			text: 'Reads CPU, memory, disk, load and network from /proc and posts them every 5 seconds with its own token. It runs no commands from the dashboard.' },
-		{ id: 'web', title: 'Web and API', sub: 'suar serve', wide: [230, 90], tall: [95, 120],
-			text: 'Takes the reports, serves the dashboard and the optional public status page. Sign-in is rate limited, writes need a CSRF token and the CSP is strict.' },
-		{ id: 'db', title: 'SQLite', sub: 'embedded', wide: [460, 90], tall: [95, 240],
-			text: 'One database file holds servers, history, monitors and settings. History is one sample per server per minute, kept 7 days by default.' },
-		{ id: 'worker', title: 'Worker', sub: 'inside the same process', wide: [690, 90], tall: [95, 360],
-			text: 'Runs HTTP, TCP and ping checks, evaluates alert rules every 10 seconds and prunes old data.' },
-		{ id: 'alerts', title: 'Alerts', sub: 'Discord, Telegram, webhook', wide: [920, 90], tall: [95, 480],
-			text: 'Each problem is sent once, followed by one recovery message.' }
-	];
-	const links = [['agent', 'web'], ['web', 'db'], ['db', 'worker'], ['worker', 'alerts']];
+	import { world, toggle, toggleSite } from './world.svelte.ts';
+	import { OFFLINE_AFTER, MONITOR_FAILS } from './sim.ts';
 
 	const nodeTypes = { part: FlowNode };
-	const build = (tall: boolean): Node[] =>
-		parts.map((p) => {
-			const [x, y] = tall ? p.tall : p.wide;
-			return { id: p.id, type: 'part', position: { x, y }, data: { title: p.title, sub: p.sub, tall } };
-		});
+	const shown = [0, 1, 2];
 
-	let tall = $state(false);
-	let nodes = $state.raw<Node[]>(build(false));
-	let edges = $state.raw<Edge[]>(
-		links.map(([source, target]) => ({ id: `${source}-${target}`, source, target, animated: true, markerEnd: { type: MarkerType.ArrowClosed } }))
-	);
-	let chosen = $state('agent');
-	const part = $derived(parts.find((p) => p.id === chosen)!);
-
+	let narrow = $state(false);
 	onMount(() => {
-		tall = matchMedia('(max-width: 767px)').matches;
-		nodes = build(tall);
+		narrow = matchMedia('(max-width: 639px)').matches;
+	});
+
+	const at = (id: string, x: number, y: number, data: Record<string, unknown>): Node => ({
+		id, type: 'part', position: { x, y }, data: { ...data, narrow }, width: narrow ? 128 : 160
+	});
+
+	function build(): Node[] {
+		const latest = world.feed[0];
+		return [
+			...shown.map((i) => {
+				const s = world.servers[i];
+				return at(s.name, i * (narrow ? 136 : 185), 0, {
+					title: s.name, bad: !s.up,
+					sub: s.up ? 'agent, reporting' : `silent for ${s.silent}s`,
+					action: s.up ? 'Pull the plug' : 'Plug it back', act: () => toggle(i)
+				});
+			}),
+			at('web', narrow ? 136 : 185, 160, { title: 'suar serve', sub: 'web, API, SQLite', bad: false }),
+			at('worker', narrow ? 60 : 185, 290, { side: 'in', title: 'Worker', sub: world.open.length ? `${world.open.length} open problem${world.open.length > 1 ? 's' : ''}` : 'all quiet', bad: world.open.length > 0 }),
+			at('site', narrow ? 240 : 440, 290, {
+				side: 'out',
+				title: 'Your website', bad: !world.site.up,
+				sub: world.site.up ? 'HTTP monitor: up' : `${Math.min(world.site.fails, MONITOR_FAILS)} of ${MONITOR_FAILS} failed${world.site.fails >= MONITOR_FAILS ? ', down' : ''}`,
+				action: world.site.up ? 'Take it down' : 'Bring it back', act: toggleSite
+			}),
+			at('out', narrow ? 60 : 185, 420, { title: 'Discord', sub: latest ? latest.title : 'nothing to say', bad: Boolean(latest && !latest.ok) })
+		];
+	}
+
+	const link = (source: string, target: string, flowing: boolean, label?: string): Edge => ({
+		id: `${source}-${target}`, source, target, label, animated: flowing,
+		style: flowing ? 'stroke: #5637c9; stroke-width: 2' : 'stroke: #ff5f73; stroke-width: 2; stroke-dasharray: 3 6',
+		markerEnd: { type: MarkerType.ArrowClosed, color: flowing ? '#5637c9' : '#ff5f73' }
+	});
+
+	let nodes = $state.raw<Node[]>(build());
+	let edges = $state.raw<Edge[]>([]);
+	$effect(() => {
+		nodes = build();
+		edges = [
+			...shown.map((i) => link(world.servers[i].name, 'web', world.servers[i].up)),
+			link('web', 'worker', true),
+			{ ...link('worker', 'site', world.site.up, narrow ? undefined : 'checks'), sourceHandle: 'side', targetHandle: 'side' },
+			link('worker', 'out', true)
+		];
 	});
 </script>
 
-<div class="h-[34rem] overflow-hidden rounded-2xl border border-haze bg-white/60 md:h-96">
-	{#key tall}
-		<SvelteFlow
-			bind:nodes
-			bind:edges
-			{nodeTypes}
-			fitView
-			zoomOnScroll={false}
-			preventScrolling={false}
-			nodesConnectable={false}
-			deleteKey={null}
-			onnodeclick={({ node }) => (chosen = node.id)}
-			onselectionchange={({ nodes: picked }) => picked[0] && (chosen = picked[0].id)}
-		>
-			<Background />
-		</SvelteFlow>
+<div class="h-[34rem] overflow-hidden rounded-2xl border border-haze bg-white/60">
+	{#key narrow}
+	<SvelteFlow
+		bind:nodes
+		bind:edges
+		{nodeTypes}
+		fitView
+		fitViewOptions={{ padding: 0.08 }}
+		minZoom={0.3}
+		zoomOnScroll={false}
+		preventScrolling={false}
+		panOnDrag={false}
+		nodesDraggable={false}
+		nodesConnectable={false}
+		elementsSelectable={false}
+		deleteKey={null}
+	>
+		<Background />
+	</SvelteFlow>
 	{/key}
 </div>
-<p class="mt-4 min-h-18 max-w-2xl" aria-live="polite">
-	<strong>{part.title}.</strong>
-	{part.text}
+<p class="mt-3 text-sm text-ink/70">
+	Sped up: a server alerts after {OFFLINE_AFTER} seconds of silence, a monitor after {MONITOR_FAILS} failed checks.
 </p>
