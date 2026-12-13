@@ -15,10 +15,10 @@
 
 <div aria-live="polite">
 	{#if message && shown === message.id}
-		<div class="toast flex gap-3 rounded-xl border-l-4 bg-white px-4 py-3 text-left text-ink shadow-2xl {message.ok ? 'border-good' : 'border-bad'}">
+		<div class="toast flex gap-3 rounded-xl border-l-4 bg-white px-4 py-3 text-left text-[#1a1a24] shadow-2xl {message.ok ? 'border-good' : 'border-bad'}">
 			<img src="/logo.svg" alt="" class="size-9" />
 			<div class="min-w-0">
-				<div class="font-semibold">Suar <span class="ml-1 text-xs font-normal text-ink/60">Discord, just now</span></div>
+				<div class="font-semibold">Suar <span class="ml-1 text-xs font-normal text-[#5d6072]">Discord, just now</span></div>
 				<div class="font-semibold">{message.title}</div>
 				<div class="text-sm">{message.text}</div>
 			</div>

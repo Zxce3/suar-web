@@ -125,7 +125,7 @@
 			</T.Mesh>
 		{/each}
 		<HTML position={[0, 1.55, 0]} center pointerEvents="none" zIndexRange={[5, 0]}>
-			<span class="rounded-full px-2 py-0.5 font-mono text-[11px] whitespace-nowrap {server.up && !hot ? 'bg-night/70 text-haze' : 'bg-bad text-night'}">
+			<span class="rounded-full px-2 py-0.5 font-mono text-[11px] whitespace-nowrap {server.up && !hot ? 'bg-[#16113a]/70 text-[#b9aef5]' : 'bg-[#ff6b7a] text-[#16113a]'}">
 				{server.name}{server.up ? (hot ? ' hot' : '') : ` silent ${server.silent}s`}
 			</span>
 		</HTML>
