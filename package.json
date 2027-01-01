@@ -25,7 +25,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@threlte/core": "^8.7.0",
-		"@threlte/extras": "^9.23.2",
+		"@threlte/extras": "^9.25.2",
 		"@types/three": "^0.187.0",
 		"@xyflow/svelte": "^2.1.0",
 		"svelte": "^5.57.3",
